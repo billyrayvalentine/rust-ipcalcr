@@ -1,0 +1,22 @@
+[package]
+name = "ipcalcr"
+version = "0.1.1"
+edition = "2024"
+authors = ["Ben Sampson <github.com/billyrayvalentine>"]
+license = "WTFPL"
+license-file = "LICENCE.md"
+description = "IPv4 subnet tool"
+readme = "README.md"
+repository = "https://github.com/billyrayvalentine/rust-ipcalcr"
+
+[package.metadata.generate-rpm]
+assets = [
+              { source = "target/release/ipcalcr", dest = "/usr/bin/ipcalcr", mode = "0755" },
+              { source = "README.md", dest = "/usr/share/doc/packages/ipcalcr/README.md", doc = true, mode = "0644" },
+              { source = "LICENCE.md", dest = "/usr/share/licenses/ipcalcr/LICENCE.md", doc = true, mode = "0644" }
+         ]
+
+[dependencies]
+
+[dev-dependencies]
+assert_cmd = "2.2.0"
