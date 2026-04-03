@@ -65,3 +65,17 @@ fn validate_slash_32_has_none_broadcast() {
     let a = Cidr::new("1.2.3.4/32").unwrap();
     assert_eq!(a.broadcast().is_none(), true);
 }
+
+#[test]
+fn validate_address_in_same_network_is_the_same() {
+    let a = Cidr::new("5.60.126.126/19").unwrap();
+    let b = Cidr::new("5.60.96.0/19").unwrap();
+    assert_eq!(a.network_address(), b.network_address());
+}
+
+#[test]
+fn validate_address_in_different_network_is_not_the_same() {
+    let a = Cidr::new("10.1.2.104/29").unwrap();
+    let b = Cidr::new("10.1.2.96/29").unwrap();
+    assert_ne!(a.network_address(), b.network_address());
+}

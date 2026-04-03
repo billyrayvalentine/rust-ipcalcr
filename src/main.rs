@@ -6,20 +6,41 @@ fn main() {
     let args: Vec<String> = env::args().collect();
 
     fn print_usage() {
-        println!("Usage: ipcalcr <cidr>");
+        println!("ipcalcr 0.9.0");
+        println!("Usage: ipcalcr cidr");
+        println!("Usage: ipcalcr ipvaddress in cidr");
     }
 
-    if args.len() != 2 {
-        print_usage();
-        process::exit(1);
+    match args.len() {
+        1 => {
+            print_usage();
+            process::exit(1);
+        }
+        2 => {
+            if &args[1] == "-h" || &args[1] == "-v" {
+                print_usage();
+                process::exit(0);
+            } else {
+                run_with_single_arg(&args[1]);
+            }
+        }
+        4 => {
+            if &args[2] != "in" {
+                print_usage();
+                process::exit(1);
+            } else {
+                run_with_in_arg(&args[1], &args[3]);
+            }
+        }
+        _ => {
+            print_usage();
+            process::exit(1);
+        }
     }
+}
 
-    if &args[1] == "-h" {
-        print_usage();
-        process::exit(0);
-    }
-
-    let cidr = Cidr::new(&args[1]).unwrap_or_else(|e| {
+fn run_with_single_arg(arg: &str) {
+    let cidr = Cidr::new(&arg).unwrap_or_else(|e| {
         eprintln!("{}", e);
         process::exit(1);
     });
@@ -44,4 +65,29 @@ fn main() {
     println!("Hosts/Net:\t {}", cidr.hosts());
 
     process::exit(0);
+}
+
+fn run_with_in_arg(arg1: &str, arg2: &str) {
+    // Get the network mask from the cidr arg and stick it on the the end of the network arg to make a valid cidr
+    let b = Cidr::new(arg2).unwrap_or_else(|e| {
+        eprintln!("{}", e);
+        process::exit(1);
+    });
+
+    let arg1_to_cidr = format!("{}/{}", arg1, b.mask_size);
+    let a = Cidr::new(&arg1_to_cidr).unwrap_or_else(|e| {
+        eprintln!("{}", e);
+        process::exit(1);
+    });
+
+    match a.network_address() == b.network_address() {
+        true => {
+            println!("true");
+            process::exit(0);
+        }
+        false => {
+            println!("false");
+            process::exit(0);
+        }
+    }
 }

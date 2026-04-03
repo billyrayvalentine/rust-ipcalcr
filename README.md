@@ -1,5 +1,5 @@
 # ipcalcr
-A partial copy of jodies.de/ipcalc written in Rust
+ipv4address info à la jodies.de/ipcalc
 
 ```
 ipcalcr 10.20.1.67/19
@@ -13,3 +13,18 @@ Broadcast:      10.20.31.255
 Hosts/Net:      8190
 
 ```
+
+## Test if an address is in a subnet
+```
+ipcalcr 5.60.126.126 in 5.60.96.0/19
+true
+```
+
+```
+ipcalcr 10.1.2.104 in 10.1.2.96/29
+false
+```
+
+Written in Rust
+
+.deb and RPM packages on the releases page
