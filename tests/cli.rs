@@ -99,3 +99,66 @@ fn runs_with_args_in_network_invalid_cidr() {
     let mut cmd = Command::cargo_bin("ipcalcr").unwrap();
     cmd.arg("10.1.2.3").arg("in").arg("BAR").assert().failure();
 }
+
+#[test]
+fn run_with_args_in_from_file_missing_args() {
+    let mut cmd = Command::cargo_bin("ipcalcr").unwrap();
+    cmd.arg("10.1.2.3").arg("in").arg("-f").assert().failure();
+}
+
+#[test]
+fn run_with_args_in_from_file_correct_args_invalid_path() {
+    let mut cmd = Command::cargo_bin("ipcalcr").unwrap();
+    cmd.arg("10.1.2.3")
+        .arg("in")
+        .arg("-f")
+        .arg("/junk/location")
+        .assert()
+        .failure();
+}
+
+#[test]
+// No match on a valid file prints nothing
+fn run_with_args_in_from_file_correct_args_valid_file_no_match() {
+    let mut cmd = Command::cargo_bin("ipcalcr").unwrap();
+    cmd.arg("10.1.2.3")
+        .arg("in")
+        .arg("-f")
+        .arg("tests/files/short.txt")
+        .assert()
+        .success()
+        .stdout("");
+}
+
+#[test]
+fn run_with_args_in_from_file_correct_args_valid_file_match() {
+    let mut cmd = Command::cargo_bin("ipcalcr").unwrap();
+    cmd.arg("51.85.1.2")
+        .arg("in")
+        .arg("-f")
+        .arg("tests/files/short.txt")
+        .assert()
+        .success()
+        .stdout("51.85.1.2 is in 51.85.0.0/16\n");
+
+    // Last value in a long list of values
+    let mut cmd = Command::cargo_bin("ipcalcr").unwrap();
+    cmd.arg("35.71.108.1")
+        .arg("in")
+        .arg("-f")
+        .arg("tests/files/long.txt")
+        .assert()
+        .success()
+        .stdout("35.71.108.1 is in 35.71.108.0/24\n");
+}
+
+#[test]
+fn run_with_args_in_from_file_correct_args_invalid_file_match() {
+    let mut cmd = Command::cargo_bin("ipcalcr").unwrap();
+    cmd.arg("51.85.1.2")
+        .arg("in")
+        .arg("-f")
+        .arg("tests/files/junkvalues.txt")
+        .assert()
+        .failure();
+}

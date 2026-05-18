@@ -25,6 +25,25 @@ ipcalcr 10.1.2.104 in 10.1.2.96/29
 false
 ```
 
-Written in Rust
+## Test if an address is in a file of CIDRs
+```
+cat tests/files/short.txt
+3.4.12.4/32
+3.5.140.0/22
+15.190.244.0/22
+15.230.15.29/32
+15.230.15.76/31
+15.230.221.0/24
+15.248.168.0/21
+23.254.120.0/21
+35.180.0.0/16
+51.85.0.0/16
+
+
+ipcalcr 51.85.227.76 in -f tests/files/short.txt
+51.85.227.76 is in 51.85.0.0/16
+```
+
+Written in Rust.  No dependencies.
 
 .deb and RPM packages on the releases page
